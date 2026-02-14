@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Valentine ❤️</title>
+
+<style>
+body{
+  background:linear-gradient(135deg,#ffeef2,#ffd6e0);
+  text-align:center;
+  font-family: Arial;
+  overflow:hidden;
+  margin-top:100px;
+}
+
+h1{ color:#d6336c; }
+
+button{
+  padding:14px 24px;
+  font-size:18px;
+  border:none;
+  border-radius:12px;
+  cursor:pointer;
+  margin:10px;
+  transition:0.3s;
+}
+
+.yes{
+  background:#d6336c;
+  color:white;
+}
+
+.no{
+  background:white;
+  position:absolute;
+}
+
+/* قلوب */
+.heart{
+  position:fixed;
+  bottom:-20px;
+  color:#ff4d6d;
+  animation:up 6s linear infinite;
+}
+
+@keyframes up{
+  to{ transform:translateY(-110vh); }
+}
+</style>
+</head>
+
+<body>
+
+<h1>Will you be my Valentine? 😍</h1>
+
+<button class="yes" id="yesBtn">Yes ❤️</button>
+<button class="no" id="noBtn">No 😅</button>
+
+<script>
+/* زر No يهرب 😂 */
+let no = document.getElementById("noBtn");
+
+no.addEventListener("mouseover", ()=>{
+  let x = Math.random() * window.innerWidth;
+  let y = Math.random() * window.innerHeight;
+  no.style.left = x + "px";
+  no.style.top = y + "px";
+});
+
+/* زر Yes يكبر */
+let yes = document.getElementById("yesBtn");
+yes.onclick = ()=>{
+  window.location.href = "card.html";
+};
+
+no.addEventListener("click", ()=>{
+  yes.style.transform = "scale(1.3)";
+});
+
+/* قلوب */
+setInterval(()=>{
+  let h = document.createElement("div");
+  h.className="heart";
+  h.innerHTML="❤️";
+  h.style.left=Math.random()*100+"vw";
+  h.style.fontSize=(Math.random()*20+20)+"px";
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),6000);
+},300);
+</script>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Love Card 💌</title>
+<style>
+body{
+  font-family:Arial;
+  background:linear-gradient(135deg,#ffeef2,#ffd6e0);
+  text-align:center;
+  padding:20px;
+  overflow-x:hidden;
+}
+
+/* ===== صفحة الإدخال ===== */
+.container{
+  max-width:500px;
+  margin:auto;
+  background:white;
+  padding:20px;
+  border-radius:20px;
+}
+
+input, textarea{
+  width:100%;
+  padding:12px;
+  margin:10px 0;
+  border-radius:10px;
+  border:1px solid #ddd;
+}
+
+button{
+  padding:14px 24px;
+  font-size:18px;
+  border:none;
+  border-radius:12px;
+  cursor:pointer;
+  margin:10px 0;
+  background:#d6336c;
+  color:white;
+  transition:0.2s;
+}
+
+button:hover{
+  transform:scale(1.05);
+}
+
+/* ===== كارت الحب ===== */
+.card{
+  display:none;
+  animation:fade 1s;
+  margin-top:20px;
+}
+
+#slider{
+  position:relative;
+  width:100%;
+  overflow:hidden;
+  border-radius:15px;
+  margin-top:10px;
+}
+
+.slide{
+  display:none;
+  width:100%;
+}
+
+.slide.active{
+  display:block;
+}
+
+@keyframes fade{
+  from{opacity:0; transform:scale(0.8);}
+  to{opacity:1;}
+}
+
+/* ===== قلوب متطايرة ===== */
+.heart{
+  position:fixed;
+  bottom:-20px;
+  animation:up 6s linear infinite;
+  color:#ff4d6d;
+}
+
+@keyframes up{
+  to{ transform:translateY(-110vh); }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== صفحة الإدخال ===== -->
+<div class="container" id="inputPage">
+  <h2>Create your Love Card 💌</h2>
+  <input id="name" placeholder="Her name or your message">
+  <textarea id="photosLinks" placeholder="Put image links here, one per line"></textarea>
+  <input id="music" placeholder="Put mp3 link (https://...)">
+  <button onclick="createCard()">Create ❤️</button>
+</div>
+
+<!-- ===== صفحة الكارت ===== -->
+<div class="container card" id="cardPage">
+  <h3 id="showName"></h3>
+  <div id="slider"></div>
+  <audio id="song" controls></audio>
+  <p>
+    <button onclick="generateLink()">Generate Link 🔗</button>
+    <button onclick="saveCard()">Save as Image 📸</button>
+  </p>
+</div>
+
+<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+<script>
+let currentSlide = 0;
+let slideInterval;
+
+function startSlider(){
+  const slides = document.querySelectorAll(".slide");
+  if(slides.length === 0) return;
+  slides.forEach(s=>s.classList.remove("active"));
+  currentSlide = 0;
+  slides[0].classList.add("active");
+
+  if(slideInterval) clearInterval(slideInterval);
+  slideInterval = setInterval(()=>{
+    slides[currentSlide].classList.remove("active");
+    currentSlide = (currentSlide +1) % slides.length;
+    slides[currentSlide].classList.add("active");
+  },3000);
+}
+
+function createCard(){
+  const nameVal = document.getElementById("name").value || "❤️";
+  const photosVal = document.getElementById("photosLinks").value;
+  const musicVal = document.getElementById("music").value;
+
+  document.getElementById("showName").textContent = nameVal;
+
+  // صور السلايدر
+  const slider = document.getElementById("slider");
+  slider.innerHTML = "";
+  photosVal.split("\n").forEach((link,i)=>{
+    if(!link.trim()) return;
+    const img = document.createElement("img");
+    img.src = link.trim();
+    img.className="slide";
+    if(i===0) img.classList.add("active");
+    slider.appendChild(img);
+  });
+
+  startSlider();
+
+  // موسيقى
+  const song = document.getElementById("song");
+  if(musicVal){
+    song.src = musicVal;
+    song.play().catch(()=>{});
+  }else{
+    song.src = "";
+  }
+
+  // إظهار الكارت
+  document.getElementById("inputPage").style.display="none";
+  document.getElementById("cardPage").style.display="block";
+
+  // قلوب متطايرة
+  startHearts();
+}
+
+// توليد لينك قابل للإرسال
+function generateLink(){
+  const nameVal = encodeURIComponent(document.getElementById("name").value || "");
+  const photosVal = encodeURIComponent(document.getElementById("photosLinks").value || "");
+  const musicVal = encodeURIComponent(document.getElementById("music").value || "");
+
+  const url = location.origin + location.pathname + `?n=${nameVal}&p=${photosVal}&s=${musicVal}`;
+  prompt("Copy your link 👇", url);
+}
+
+// قراءة البيانات من اللينك تلقائي
+window.onload = ()=>{
+  const params = new URLSearchParams(window.location.search);
+  if(!params.has("n")) return;
+
+  document.getElementById("inputPage").style.display="none";
+  document.getElementById("cardPage").style.display="block";
+
+  const nameVal = params.get("n");
+  const photosVal = params.get("p");
+  const musicVal = params.get("s");
+
+  document.getElementById("showName").textContent = decodeURIComponent(nameVal);
+
+  // صور السلايدر
+  const slider = document.getElementById("slider");
+  slider.innerHTML = "";
+  decodeURIComponent(photosVal).split("\n").forEach((link,i)=>{
+    if(!link.trim()) return;
+    const img = document.createElement("img");
+    img.src = link.trim();
+    img.className="slide";
+    if(i===0) img.classList.add("active");
+    slider.appendChild(img);
+  });
+
+  startSlider();
+
+  // موسيقى
+  const song = document.getElementById("song");
+  song.src = decodeURIComponent(musicVal) || "";
+
+  // قلوب متطايرة
+  startHearts();
+}
+
+// قلوب متطايرة
+function startHearts(){
+  setInterval(()=>{
+    let h = document.createElement("div");
+    h.className="heart";
+    h.innerHTML="❤️";
+    h.style.left=Math.random()*100+"vw";
+    h.style.fontSize=(Math.random()*20+20)+"px";
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(),6000);
+  },300);
+}
+
+// حفظ الكارت كصورة
+function saveCard(){
+  html2canvas(document.getElementById("cardPage")).then(canvas=>{
+    const link = document.createElement("a");
+    link.download = "love_card.png";
+    link.href = canvas.toDataURL();
+    link.click();
+  });
+}
+</script>
+</body>
+</html>
